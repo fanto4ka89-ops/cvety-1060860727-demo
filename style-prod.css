@@ -201,3 +201,51 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
   .s-dock .s-btn { flex: 1; min-height: 48px; font-size: .88rem; padding: 0 .9em; white-space: nowrap; }
   .s-dock .s-btn:first-child { flex: 1.7; }
 }
+
+/* перелив кнопок «Записаться»: блик пробегает по кнопке с разной задержкой */
+.s-btn:not(.s-btn--ghost) { position: relative; overflow: hidden; isolation: isolate; }
+.s-btn:not(.s-btn--ghost)::after { content: ""; position: absolute; top: -60%; bottom: -60%; left: -90%; width: 40%; z-index: 1;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%);
+  transform: skewX(-22deg); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .s-btn:not(.s-btn--ghost)::after { animation: s-shine 3.6s cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: var(--shine-delay, 0s); }
+  .s-bar .s-btn { --shine-delay: 0s; }
+  .s-widget .s-btn { --shine-delay: .9s; }
+  .s-contacts .s-btn { --shine-delay: 1.8s; }
+  .s-dock .s-btn { --shine-delay: 2.7s; }
+}
+@keyframes s-shine { 0% { left: -90%; } 45%, 100% { left: 150%; } }
+
+/* отзывы: появление карточек по очереди, звёзды заполняются, лёгкий подъём при наведении */
+.s-reviews li { transition: translate .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.s-reviews li:hover { translate: 0 -4px; border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
+  box-shadow: 0 16px 34px -18px color-mix(in srgb, #000 45%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .s-reveal:not(.is-in) .s-reviews li { opacity: 0; transform: translateY(18px) scale(.985); }
+  .s-reveal.is-in .s-reviews li { animation: s-rev .6s cubic-bezier(.2, .7, .2, 1) both; }
+  .s-reveal.is-in .s-reviews li:nth-child(2) { animation-delay: .13s; }
+  .s-reveal.is-in .s-reviews li:nth-child(3) { animation-delay: .26s; }
+  .s-reveal.is-in .s-reviews li:nth-child(n+4) { animation-delay: .39s; }
+  .s-reveal:not(.is-in) .s-reviews__stars::after { width: 0; }
+  .s-reveal.is-in .s-reviews__stars::after { animation: s-stars .9s ease .35s both; }
+}
+@keyframes s-rev { to { opacity: 1; transform: none; } }
+@keyframes s-stars { from { width: 0; } to { width: calc(var(--r) / 5 * 100%); } }
+
+/* увеличение фото по клику */
+.s-photos img, .s-hero__photo img { cursor: zoom-in; }
+.s-lightbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--c-ink) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: zoom-out; }
+.s-lightbox[hidden] { display: none; }
+.s-lightbox figure { margin: 0; max-width: min(1100px, 100%); }
+.s-lightbox img { max-width: 100%; max-height: 76vh; width: auto; height: auto; margin: 0 auto; border-radius: var(--r); box-shadow: var(--shadow); }
+.s-lightbox figcaption { margin-top: 12px; text-align: center; color: var(--c-canvas); font-size: .95rem; }
+.s-lightbox__close { position: absolute; top: 14px; right: 16px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .12); color: #fff; font: 400 1.5rem/1 var(--f-text); cursor: pointer; }
+.s-lightbox__close:hover { background: rgba(255, 255, 255, .24); }
+@media (prefers-reduced-motion: no-preference) {
+  .s-lightbox { animation: s-lb-fade .25s ease; }
+  .s-lightbox figure { animation: s-lb-zoom .3s cubic-bezier(.2, .7, .2, 1); }
+}
+@keyframes s-lb-fade { from { opacity: 0; } }
+@keyframes s-lb-zoom { from { opacity: 0; transform: scale(.92) translateY(10px); } }

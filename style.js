@@ -26,6 +26,37 @@
     rev.forEach((el) => io.observe(el));
   } else rev.forEach((el) => el.classList.add("is-in"));
 
+  // ---- увеличение фото по клику: галерея и фото на первом экране
+  const lb = document.createElement("div");
+  lb.className = "s-lightbox";
+  lb.hidden = true;
+  lb.setAttribute("role", "dialog");
+  lb.setAttribute("aria-modal", "true");
+  lb.setAttribute("aria-label", "Просмотр фото");
+  lb.innerHTML = '<button class="s-lightbox__close" type="button" aria-label="Закрыть">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+  document.body.appendChild(lb);
+  const lbImg = lb.querySelector("img"), lbCap = lb.querySelector("figcaption"), lbBtn = lb.querySelector(".s-lightbox__close");
+  const lbOpen = (img, caption) => {
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt || "";
+    lbCap.textContent = caption || "";
+    lbCap.hidden = !caption;
+    lb.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    lbBtn.focus();
+  };
+  const lbCloseBox = () => { lb.hidden = true; lbImg.src = ""; document.documentElement.style.overflow = ""; };
+  document.addEventListener("click", (e) => {
+    const fig = e.target.closest(".s-photos figure, .s-hero__photo");
+    if (!fig) return;
+    const img = fig.querySelector("img");
+    if (!img) return;
+    e.preventDefault();
+    lbOpen(img, (fig.querySelector("figcaption") || {}).textContent || "");
+  });
+  lb.addEventListener("click", (e) => { if (e.target !== lbCap) lbCloseBox(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden) lbCloseBox(); });
+
   // ---- сообщение в мессенджер
   const brand = (document.querySelector(".s-bar__brand") || {}).textContent || "";
   let message = "Здравствуйте! Пишу с сайта «" + brand.trim() + "».";
